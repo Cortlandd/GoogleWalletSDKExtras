@@ -2,6 +2,7 @@ package com.google.wallet.sdk.extras
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -17,16 +18,22 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class GoogleWalletEnhancementsTest {
 
+    private lateinit var context: Context
     private lateinit var store: LocalPassStore
     private lateinit var enhancements: GoogleWalletEnhancements
 
     @Before
     fun setUp() {
-        val context: Context = ApplicationProvider.getApplicationContext()
+        context = ApplicationProvider.getApplicationContext()
         val prefs = context.getSharedPreferences("test_wallet_store", Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
         store = SharedPreferencesPassStore(prefs)
         enhancements = GoogleWalletEnhancements(store)
+
+        context.getSharedPreferences(
+            GoogleWalletEnhancements.DEFAULT_PREFERENCES_NAME,
+            Context.MODE_PRIVATE,
+        ).edit().clear().commit()
     }
 
     @Test
@@ -57,5 +64,45 @@ class GoogleWalletEnhancementsTest {
         enhancements.clearAll()
         assertFalse(enhancements.hasSavedPassLocally(passKey1))
         assertFalse(enhancements.hasSavedPassLocally(passKey2))
+    }
+
+    @Test
+    fun `context constructor should use SharedPreferences defaults`() {
+        val passKey = "customer123:auto:policyABC"
+        val contextBackedEnhancements = GoogleWalletEnhancements(context)
+
+        assertFalse(contextBackedEnhancements.hasSavedPassLocally(passKey))
+        contextBackedEnhancements.markPassSaved(passKey)
+        assertTrue(contextBackedEnhancements.hasSavedPassLocally(passKey))
+
+        val persistedValues = context.getSharedPreferences(
+            GoogleWalletEnhancements.DEFAULT_PREFERENCES_NAME,
+            Context.MODE_PRIVATE,
+        ).getStringSet(SharedPreferencesPassStore.DEFAULT_KEY, emptySet())
+
+        assertEquals(setOf(passKey), persistedValues)
+    }
+
+    @Test
+    fun `context constructor should respect custom SharedPreferences configuration`() {
+        val passKey = "customer123:auto:policyABC"
+        val preferencesName = "custom_wallet_store"
+        val preferencesKey = "custom_saved_passes"
+        context.getSharedPreferences(preferencesName, Context.MODE_PRIVATE).edit().clear().commit()
+
+        val contextBackedEnhancements = GoogleWalletEnhancements(
+            context = context,
+            preferencesName = preferencesName,
+            preferencesKey = preferencesKey,
+        )
+
+        contextBackedEnhancements.markPassSaved(passKey)
+
+        val persistedValues = context.getSharedPreferences(
+            preferencesName,
+            Context.MODE_PRIVATE,
+        ).getStringSet(preferencesKey, emptySet())
+
+        assertEquals(setOf(passKey), persistedValues)
     }
 }
