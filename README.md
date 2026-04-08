@@ -51,7 +51,7 @@ if (walletExtras.hasSavedPassLocally(key)) {
     // show "Add to Google Wallet" button
 }
 
-// When the user successfully saves a pass via PayClient.savePasses(...)
+// When your app confirms the pass was successfully saved
 walletExtras.markPassSaved(key)
 
 // When the user removes a pass from your UI
@@ -91,8 +91,8 @@ sync until you clear it or explicitly remove the pass.
 
 If you require authoritative state across devices or when passes are
 removed outside your application, consider implementing a backend
-service and ingesting Google Wallet save/delete callbacks to manage
-global pass state.
+service and using whichever Google Wallet integration path your app
+already relies on to keep pass state in sync.
 
 ## Module structure
 

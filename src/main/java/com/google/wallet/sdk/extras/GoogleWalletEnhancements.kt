@@ -51,9 +51,10 @@ class GoogleWalletEnhancements(private val store: LocalPassStore) {
 
     /**
      * Marks the pass identified by [passKey] as saved. Call this after a
-     * successful invocation of `PayClient.savePasses(...)` or
-     * `savePassesJwt(...)` to record that the user has added the pass to their
-     * wallet via your application.
+     * successful save flow in your application to record that the user has
+     * added the pass to their wallet. The save flow might use `PayClient`,
+     * a web or JWT handoff, or another integration that still produces a
+     * stable pass key for local tracking.
      */
     fun markPassSaved(passKey: String) {
         store.markSavedPass(passKey)
