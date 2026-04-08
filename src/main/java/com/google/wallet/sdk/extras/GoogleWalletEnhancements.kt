@@ -1,6 +1,7 @@
 package com.google.wallet.sdk.extras
 
 import android.content.Context
+import android.content.SharedPreferences
 
 /**
  * High‑level API for managing the local state of GoogleWallet passes. This
@@ -9,11 +10,23 @@ import android.content.Context
  * checking whether a pass has been saved locally.
  *
  * By default, this class can be initialized with an Android [Context], which
- * creates a [SharedPreferencesPassStore] automatically. For advanced use
- * cases, you can still inject a custom [LocalPassStore] backed by a database,
- * `DataStore`, encrypted storage or any other persistence layer.
+ * creates a [SharedPreferencesPassStore] automatically. You can also pass
+ * [SharedPreferences] directly when you want explicit control over the
+ * preferences file while still using the built-in storage behavior. The
+ * [LocalPassStore] constructor remains available when you need full control
+ * over storage implementation details.
  */
 class GoogleWalletEnhancements(private val store: LocalPassStore) {
+
+    constructor(
+        prefs: SharedPreferences,
+        preferencesKey: String = SharedPreferencesPassStore.DEFAULT_KEY,
+    ) : this(
+        SharedPreferencesPassStore(
+            prefs = prefs,
+            key = preferencesKey,
+        ),
+    )
 
     constructor(
         context: Context,

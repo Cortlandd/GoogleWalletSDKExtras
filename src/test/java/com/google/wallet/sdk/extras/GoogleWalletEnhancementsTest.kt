@@ -84,6 +84,26 @@ class GoogleWalletEnhancementsTest {
     }
 
     @Test
+    fun `sharedPreferences constructor should use the provided preferences`() {
+        val passKey = "customer123:auto:policyABC"
+        val preferencesName = "direct_wallet_store"
+        val prefs = context.getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
+        prefs.edit().clear().commit()
+
+        val prefsBackedEnhancements = GoogleWalletEnhancements(prefs)
+
+        prefsBackedEnhancements.markPassSaved(passKey)
+
+        val persistedValues = prefs.getStringSet(
+            SharedPreferencesPassStore.DEFAULT_KEY,
+            emptySet(),
+        )
+
+        assertEquals(setOf(passKey), persistedValues)
+        assertTrue(prefsBackedEnhancements.hasSavedPassLocally(passKey))
+    }
+
+    @Test
     fun `context constructor should respect custom SharedPreferences configuration`() {
         val passKey = "customer123:auto:policyABC"
         val preferencesName = "custom_wallet_store"

@@ -61,14 +61,22 @@ walletExtras.removePass(key)
 walletExtras.clearAll()
 ```
 
-If you need custom persistence behavior, you can still inject your own
-`LocalPassStore`. The included `SharedPreferencesPassStore` remains
-available when you want explicit control over the preferences file or key:
+If you want explicit control over the preferences file, you can also pass
+`SharedPreferences` directly:
 
 ```kotlin
 val context = requireContext()
 val prefs = context.getSharedPreferences("wallet_store", MODE_PRIVATE)
-val store = SharedPreferencesPassStore(prefs, key = "saved_passes")
+val walletExtras = GoogleWalletEnhancements(prefs, preferencesKey = "saved_passes")
+```
+
+If you need full control over storage implementation details, you can still
+inject your own `LocalPassStore`:
+
+```kotlin
+val context = requireContext()
+val prefs = context.getSharedPreferences("wallet_store", MODE_PRIVATE)
+val store = SharedPreferencesPassStore(prefs)
 val walletExtras = GoogleWalletEnhancements(store)
 ```
 
