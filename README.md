@@ -36,16 +36,12 @@ $ ./gradlew clean build
 
 ### Usage
 
-Create an instance of `GoogleWalletEnhancements` by passing in your
-implementation of `LocalPassStore`. The included `SharedPreferencesPassStore`
-is a ready‑made implementation that stores pass keys in
-`SharedPreferences`:
+Create an instance of `GoogleWalletEnhancements` with an Android `Context`
+to use the built-in `SharedPreferences` store by default:
 
 ```kotlin
 val context = requireContext() // e.g. Activity or Application
-val prefs = context.getSharedPreferences("wallet_store", MODE_PRIVATE)
-val store = SharedPreferencesPassStore(prefs)
-val walletExtras = GoogleWalletEnhancements(store)
+val walletExtras = GoogleWalletEnhancements(context)
 
 // Determine if a specific pass has been marked as saved locally
 val key = "customer123:auto:policyABC"
@@ -63,6 +59,17 @@ walletExtras.removePass(key)
 
 // To clear all saved markers
 walletExtras.clearAll()
+```
+
+If you need custom persistence behavior, you can still inject your own
+`LocalPassStore`. The included `SharedPreferencesPassStore` remains
+available when you want explicit control over the preferences file or key:
+
+```kotlin
+val context = requireContext()
+val prefs = context.getSharedPreferences("wallet_store", MODE_PRIVATE)
+val store = SharedPreferencesPassStore(prefs, key = "saved_passes")
+val walletExtras = GoogleWalletEnhancements(store)
 ```
 
 ### Limitations
