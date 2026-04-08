@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.google.wallet.sdk.extras">
+
+    <!--
+        The library manifest is intentionally minimal. No components are declared
+        here because this library does not define any Activities, Services,
+        BroadcastReceivers, or ContentProviders. If you need to expose
+        components from this library, declare them here.
+    -->
+
+</manifest>
